@@ -32,6 +32,10 @@ pytest && ruff check . && ruff format --check .
 cd frontend && npm ci && npm run build && npm run lint
 ```
 
+CI (`.github/workflows/ci.yml`) runs these same checks on every pull request
+and on pushes to `main`: backend on Python 3.11 (the oldest supported), and
+frontend on Node 22.
+
 ## Next steps for a human, in order
 
 All code for Checkpoints 1–6 is written and tested against fakes. What's
@@ -256,4 +260,6 @@ Each entry: what's blocked, why, and the concrete next step.
   20 MB up, streaming SHA-256 for commits and verification, configurable
   `MAX_UPLOAD_BYTES` (2 GB default) exposed on `/api/status`, upload progress
   in the commit form. 103 backend tests; frontend build + lint clean.
-
+- 2026-12-02 — Added GitHub Actions CI running the backend (ruff format,
+  ruff check, pytest) and frontend (npm ci, lint, build) checks on pull
+  requests and pushes to `main`.
