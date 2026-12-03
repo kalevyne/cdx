@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/box/oauth/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Box Callback */
+        get: operations["box_callback_api_box_oauth_callback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cdx-commits": {
         parameters: {
             query?: never;
@@ -276,6 +293,155 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/setup/box/connect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Connect Box
+         * @description Full-page redirect to Box's consent screen; Box returns to /api/box/oauth/callback.
+         */
+        get: operations["connect_box_api_setup_box_connect_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/setup/box/folders/{folder_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Browse Box
+         * @description Folders the connected account can see, for choosing the Dashboard root
+         *     ("0" is All Files).
+         */
+        get: operations["browse_box_api_setup_box_folders__folder_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/setup/dashboard-root": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose Dashboard Root */
+        put: operations["choose_dashboard_root_api_setup_dashboard_root_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/setup/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lock */
+        post: operations["lock_api_setup_lock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/setup/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status */
+        get: operations["status_api_setup_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/setup/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unlock */
+        post: operations["unlock_api_setup_unlock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/setup/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Vehicle
+         * @description Create (or complete) <root>/<vehicle>/<Subsystem>/{CAD, Design Reviews}.
+         */
+        post: operations["create_vehicle_api_setup_vehicles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/setup/xrpl/wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Wallet
+         * @description Create a testnet wallet funded by the public faucet (testnet only).
+         */
+        post: operations["generate_wallet_api_setup_xrpl_wallet_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/status": {
         parameters: {
             query?: never;
@@ -370,6 +536,21 @@ export interface components {
             folder_id: string;
             /** Message */
             message: string;
+        };
+        /** BoxAppCheck */
+        BoxAppCheck: {
+            /** Detail */
+            detail: string;
+            /** Redirect Uris */
+            redirect_uris: string[];
+            state: components["schemas"]["CheckState"];
+        };
+        /** BoxConnectionCheck */
+        BoxConnectionCheck: {
+            account?: components["schemas"]["SessionUser"] | null;
+            /** Detail */
+            detail: string;
+            state: components["schemas"]["CheckState"];
         };
         /** BoxFileMetadata */
         BoxFileMetadata: {
@@ -492,10 +673,53 @@ export interface components {
             verified: boolean;
         };
         /**
+         * CheckState
+         * @enum {string}
+         */
+        CheckState: "ok" | "missing" | "error";
+        /**
          * CheckStatus
          * @enum {string}
          */
         CheckStatus: "match" | "mismatch" | "unavailable";
+        /** DashboardRootCheck */
+        DashboardRootCheck: {
+            /** Detail */
+            detail: string;
+            folder?: components["schemas"]["BoxFolderRef"] | null;
+            /** Source */
+            source?: ("environment" | "setup") | null;
+            state: components["schemas"]["CheckState"];
+        };
+        /**
+         * DashboardRootChoice
+         * @description Use an existing folder (`folder_id`) or create one under All Files (`create_name`).
+         */
+        DashboardRootChoice: {
+            /** Create Name */
+            create_name?: string | null;
+            /** Folder Id */
+            folder_id?: string | null;
+        };
+        /** DatabaseCheck */
+        DatabaseCheck: {
+            /** Detail */
+            detail: string;
+            /** Dialect */
+            dialect: string;
+            state: components["schemas"]["CheckState"];
+        };
+        /** FolderLayoutCheck */
+        FolderLayoutCheck: {
+            /** Detail */
+            detail: string;
+            state: components["schemas"]["CheckState"];
+            /**
+             * Vehicles
+             * @default []
+             */
+            vehicles: components["schemas"]["BoxFolderRef"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -545,6 +769,8 @@ export interface components {
             anchoring_enabled: boolean;
             /** Max Upload Bytes */
             max_upload_bytes: number;
+            /** Needs Setup */
+            needs_setup: boolean;
             /** Xrpl Network */
             xrpl_network: string;
         };
@@ -560,6 +786,25 @@ export interface components {
             login: string;
             /** Name */
             name: string;
+        };
+        /**
+         * SetupStatus
+         * @description The setup checklist. `ready` means every check is OK.
+         */
+        SetupStatus: {
+            box_app: components["schemas"]["BoxAppCheck"];
+            box_connection: components["schemas"]["BoxConnectionCheck"];
+            dashboard_root: components["schemas"]["DashboardRootCheck"];
+            database: components["schemas"]["DatabaseCheck"];
+            folder_layout: components["schemas"]["FolderLayoutCheck"];
+            /** Ready */
+            ready: boolean;
+            xrpl: components["schemas"]["XrplCheck"];
+        };
+        /** SetupUnlock */
+        SetupUnlock: {
+            /** Code */
+            code: string;
         };
         /**
          * SubsystemOverview
@@ -633,6 +878,11 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** VehicleLayoutRequest */
+        VehicleLayoutRequest: {
+            /** Name */
+            name: string;
+        };
         /** VerificationCheck */
         VerificationCheck: {
             /** Detail */
@@ -640,6 +890,27 @@ export interface components {
             /** Observed Sha256 */
             observed_sha256?: string | null;
             status: components["schemas"]["CheckStatus"];
+        };
+        /** XrplCheck */
+        XrplCheck: {
+            /** Address */
+            address?: string | null;
+            /** Balance Xrp */
+            balance_xrp?: string | null;
+            /**
+             * Can Generate Wallet
+             * @default false
+             */
+            can_generate_wallet: boolean;
+            /** Detail */
+            detail: string;
+            /** Explorer Url */
+            explorer_url?: string | null;
+            /** Network */
+            network: string;
+            /** Spendable Xrp */
+            spendable_xrp?: string | null;
+            state: components["schemas"]["CheckState"];
         };
     };
     responses: never;
@@ -736,6 +1007,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionUser"];
+                };
+            };
+        };
+    };
+    box_callback_api_box_oauth_callback_get: {
+        parameters: {
+            query?: {
+                code?: string | null;
+                state?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1101,6 +1404,214 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicSummary"];
+                };
+            };
+        };
+    };
+    connect_box_api_setup_box_connect_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    browse_box_api_setup_box_folders__folder_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                folder_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoxFolderListing"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_dashboard_root_api_setup_dashboard_root_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DashboardRootChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoxFolderRef"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lock_api_setup_lock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    status_api_setup_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupStatus"];
+                };
+            };
+        };
+    };
+    unlock_api_setup_unlock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetupUnlock"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_vehicle_api_setup_vehicles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleLayoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BoxFolderRef"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_wallet_api_setup_xrpl_wallet_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
                 };
             };
         };

@@ -32,20 +32,27 @@ pytest && ruff check . && ruff format --check .
 cd frontend && npm ci && npm run build && npm run lint
 ```
 
+CI (`.github/workflows/ci.yml`) runs these same checks on every pull request
+and on pushes to `main`: backend on Python 3.11 (the oldest supported), and
+frontend on Node 22.
+
 ## Next steps for a human, in order
 
 All code for Checkpoints 1–6 is written and tested against fakes. What's
 left needs real accounts, credentials, or people:
 
-1. **Local live run** (backend/README.md steps 1–7): add the second Box
-   Redirect URI (`/api/auth/callback`), set `SESSION_SECRET`, delete any old
-   `backend/cdx.db`, create a second faucet account for
-   `XRPL_ANCHOR_DESTINATION`, then log in, create the folder layout, commit a
-   file, and confirm the anchor on testnet.xrpl.org and "Verify now" goes
-   green. This exercises every `[~]` item below in one sitting.
-2. **Staging** (backend/README.md "Deploying to staging"): Render Blueprint,
-   Box redirect URI for the deployed frontend, `box_oauth_setup` into the
-   deployed DB. Check that the `/api/*` rewrite proxies (blocker 5 if not).
+1. **Local live run** (backend/README.md steps 1–7): `python -m
+   scripts.doctor --init`, fill in the Box app keys, register the two
+   Redirect URIs the setup page lists, delete any old `backend/cdx.db`, then
+   finish `/setup` (connect Box, root folder, vehicle folders, generate the
+   testnet wallet), log in, commit a file (also one over 50 MB), and confirm
+   the anchor on testnet.xrpl.org and "Verify now" goes green. This exercises
+   every `[~]` item below in one sitting.
+2. **Staging** (backend/README.md "Deploying to staging"): Render Blueprint
+   (asks only for the Box keys), both deployed Redirect URIs on the Box app,
+   then `/setup` on the deployed frontend with the code from the Render log.
+   Check that the `/api/*` rewrite proxies, including the Box callback
+   (blocker 5 if not).
 3. **Checkpoint 3's check**: a teammate who hasn't seen the code logs in,
    browses, and commits on staging.
 4. **Demo prep** (docs/DEMO.md): seed data days ahead, subteam leads fill in
@@ -71,9 +78,10 @@ action · `[ ]` not started · `[!]` blocked (see "Blocked / fix later").
 ### Checkpoint 1 — Backend + data model operational
 - [x] Box API client wrapper (existed; router error handling moved to
   `app/errors.py`, folder listings raised to Box's 1000-item page size).
-- [~] Dashboard root folder structure: `scripts/box_create_folder_structure.py`
-  (layout defined once in `app/subsystems.py`). **Needs live run** against
-  real Box: `python -m scripts.box_create_folder_structure "<Vehicle>"`.
+- [~] Dashboard root folder structure (layout defined once in
+  `app/subsystems.py`): created from `/setup` ("Vehicle folders"), or
+  `python -m scripts.box_create_folder_structure "<Vehicle>"`. **Needs live
+  run** against real Box.
 - [x] `cdx_commits` migrations (Alembic, run automatically on startup) +
   psycopg driver. `tests/test_migrations.py` guards model/migration drift.
   [~] Managed Postgres instance itself not provisioned (needs an account).
@@ -113,12 +121,11 @@ action · `[ ]` not started · `[!]` blocked (see "Blocked / fix later").
   (frontend/README.md "API types"); a backend test catches staleness.
 
 ### Checkpoint 4 — XRPL anchoring live + commit history
-- [~] XRPL client wrapper (`app/services/xrpl_client.py`): 1-drop Testnet
-  `Payment` to `XRPL_ANCHOR_DESTINATION` with text memos (DECISIONS.md #12).
-  Tested with mocks only. **Needs live check**: set
-  `XRPL_TESTNET_WALLET_SEED` + `XRPL_ANCHOR_DESTINATION` (second faucet
-  account, see backend/.env.example), commit a file, confirm the tx on
-  testnet.xrpl.org shows the memos.
+- [~] XRPL client wrapper (`app/services/xrpl_client.py`): text-memo anchors
+  (DECISIONS.md #12; `AccountSet` from one wallet since 2026-12-03).
+  Tested with mocks only. **Needs live check**: generate the testnet wallet
+  on `/setup` (exercises the real faucet), commit a file, confirm the
+  `AccountSet` on testnet.xrpl.org shows the memos.
 - [x] Async anchoring: background task after the commit response; status
   `pending → anchored | failed` (+ error, retry endpoint + button); pending
   commits swept on startup.
@@ -201,6 +208,27 @@ action · `[ ]` not started · `[!]` blocked (see "Blocked / fix later").
   upload the `/api/*` rewrite proxy and the free instance's temp disk accept,
   and lower `MAX_UPLOAD_BYTES` to match if needed.
 
+### After the checkpoints — keys-only deployment setup (2026-12-03)
+- [x] Setup page `/setup` (DECISIONS.md #15), unlocked by a code derived from
+  `SESSION_SECRET` and printed at startup: connect the backend's Box account
+  in the browser, choose or create the Dashboard root, create a vehicle's
+  folder layout, generate a faucet-funded testnet wallet, live checklist
+  (Box account, root, vehicles, wallet balance, database). Choices are stored
+  in `setup_values`; the matching environment variables still win.
+- [x] `python -m scripts.doctor [--init]`: the same checklist in the terminal
+  (non-zero exit until ready); `--init` writes `.env` with a `SESSION_SECRET`.
+- [x] One XRPL key: anchors are `AccountSet`s (no destination account), and
+  mainnet is a config switch (`XRPL_NETWORK=mainnet` +
+  `XRPL_MAINNET_WALLET_SEED`; DECISIONS.md #6, #12). `XRPL_ANCHOR_DESTINATION`
+  is gone (ignored if still set). `render.yaml` now asks only for the Box keys.
+- [x] Verified in headless Chromium against the real backend with Box, the
+  ledger and Box's consent screen faked: login page points to setup, wrong
+  code refused, Box connect round trip, root chosen, vehicle created, wallet
+  generated, "ready"; 390px wide without horizontal scroll.
+- [~] **Needs live check**: the real Box consent round trip on `/setup`
+  (locally, then through Render's `/api/*` rewrite), the real testnet faucet,
+  a real `AccountSet` anchor, and the wallet balance read from the ledger.
+
 ## Blocked / fix later
 
 Each entry: what's blocked, why, and the concrete next step.
@@ -256,4 +284,9 @@ Each entry: what's blocked, why, and the concrete next step.
   20 MB up, streaming SHA-256 for commits and verification, configurable
   `MAX_UPLOAD_BYTES` (2 GB default) exposed on `/api/status`, upload progress
   in the commit form. 103 backend tests; frontend build + lint clean.
-
+- 2026-12-02 — Added GitHub Actions CI running the backend (ruff format,
+  ruff check, pytest) and frontend (npm ci, lint, build) checks on pull
+  requests and pushes to `main`.
+- 2026-12-03 — Keys-only setup: `/setup` page + `scripts/doctor`, settings
+  stored in `setup_values`, one-account `AccountSet` anchoring, mainnet by
+  configuration. Backend tests and frontend build + lint clean.

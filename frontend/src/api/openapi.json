@@ -46,6 +46,58 @@
         "title": "Body_create_cdx_commit_api_cdx_commits_post",
         "type": "object"
       },
+      "BoxAppCheck": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "redirect_uris": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Redirect Uris",
+            "type": "array"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CheckState"
+          }
+        },
+        "required": [
+          "state",
+          "detail",
+          "redirect_uris"
+        ],
+        "title": "BoxAppCheck",
+        "type": "object"
+      },
+      "BoxConnectionCheck": {
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionUser"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CheckState"
+          }
+        },
+        "required": [
+          "state",
+          "detail"
+        ],
+        "title": "BoxConnectionCheck",
+        "type": "object"
+      },
       "BoxFileMetadata": {
         "properties": {
           "box_sha1": {
@@ -432,6 +484,15 @@
         "title": "CdxCommitVerification",
         "type": "object"
       },
+      "CheckState": {
+        "enum": [
+          "ok",
+          "missing",
+          "error"
+        ],
+        "title": "CheckState",
+        "type": "string"
+      },
       "CheckStatus": {
         "enum": [
           "match",
@@ -440,6 +501,126 @@
         ],
         "title": "CheckStatus",
         "type": "string"
+      },
+      "DashboardRootCheck": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "folder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoxFolderRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "enum": [
+                  "environment",
+                  "setup"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CheckState"
+          }
+        },
+        "required": [
+          "state",
+          "detail"
+        ],
+        "title": "DashboardRootCheck",
+        "type": "object"
+      },
+      "DashboardRootChoice": {
+        "description": "Use an existing folder (`folder_id`) or create one under All Files (`create_name`).",
+        "properties": {
+          "create_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Create Name"
+          },
+          "folder_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Folder Id"
+          }
+        },
+        "title": "DashboardRootChoice",
+        "type": "object"
+      },
+      "DatabaseCheck": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "dialect": {
+            "title": "Dialect",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CheckState"
+          }
+        },
+        "required": [
+          "state",
+          "detail",
+          "dialect"
+        ],
+        "title": "DatabaseCheck",
+        "type": "object"
+      },
+      "FolderLayoutCheck": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CheckState"
+          },
+          "vehicles": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BoxFolderRef"
+            },
+            "title": "Vehicles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "state",
+          "detail"
+        ],
+        "title": "FolderLayoutCheck",
+        "type": "object"
       },
       "HTTPValidationError": {
         "properties": {
@@ -581,6 +762,10 @@
             "title": "Max Upload Bytes",
             "type": "integer"
           },
+          "needs_setup": {
+            "title": "Needs Setup",
+            "type": "boolean"
+          },
           "xrpl_network": {
             "title": "Xrpl Network",
             "type": "string"
@@ -589,7 +774,8 @@
         "required": [
           "anchoring_enabled",
           "xrpl_network",
-          "max_upload_bytes"
+          "max_upload_bytes",
+          "needs_setup"
         ],
         "title": "ServerStatus",
         "type": "object"
@@ -616,6 +802,57 @@
           "login"
         ],
         "title": "SessionUser",
+        "type": "object"
+      },
+      "SetupStatus": {
+        "description": "The setup checklist. `ready` means every check is OK.",
+        "properties": {
+          "box_app": {
+            "$ref": "#/components/schemas/BoxAppCheck"
+          },
+          "box_connection": {
+            "$ref": "#/components/schemas/BoxConnectionCheck"
+          },
+          "dashboard_root": {
+            "$ref": "#/components/schemas/DashboardRootCheck"
+          },
+          "database": {
+            "$ref": "#/components/schemas/DatabaseCheck"
+          },
+          "folder_layout": {
+            "$ref": "#/components/schemas/FolderLayoutCheck"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "xrpl": {
+            "$ref": "#/components/schemas/XrplCheck"
+          }
+        },
+        "required": [
+          "ready",
+          "box_app",
+          "box_connection",
+          "dashboard_root",
+          "folder_layout",
+          "xrpl",
+          "database"
+        ],
+        "title": "SetupStatus",
+        "type": "object"
+      },
+      "SetupUnlock": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "SetupUnlock",
         "type": "object"
       },
       "SubsystemOverview": {
@@ -860,6 +1097,21 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "VehicleLayoutRequest": {
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "VehicleLayoutRequest",
+        "type": "object"
+      },
       "VerificationCheck": {
         "properties": {
           "detail": {
@@ -886,6 +1138,77 @@
           "detail"
         ],
         "title": "VerificationCheck",
+        "type": "object"
+      },
+      "XrplCheck": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "balance_xrp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Xrp"
+          },
+          "can_generate_wallet": {
+            "default": false,
+            "title": "Can Generate Wallet",
+            "type": "boolean"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "explorer_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explorer Url"
+          },
+          "network": {
+            "title": "Network",
+            "type": "string"
+          },
+          "spendable_xrp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spendable Xrp"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CheckState"
+          }
+        },
+        "required": [
+          "state",
+          "detail",
+          "network"
+        ],
+        "title": "XrplCheck",
         "type": "object"
       }
     }
@@ -1010,6 +1333,69 @@
         "summary": "Me",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/box/oauth/callback": {
+      "get": {
+        "operationId": "box_callback_api_box_oauth_callback_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Code"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Box Callback",
+        "tags": [
+          "setup"
         ]
       }
     },
@@ -1587,6 +1973,247 @@
         "summary": "Get Public Summary",
         "tags": [
           "dashboard"
+        ]
+      }
+    },
+    "/api/setup/box/connect": {
+      "get": {
+        "description": "Full-page redirect to Box's consent screen; Box returns to /api/box/oauth/callback.",
+        "operationId": "connect_box_api_setup_box_connect_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Connect Box",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
+    "/api/setup/box/folders/{folder_id}": {
+      "get": {
+        "description": "Folders the connected account can see, for choosing the Dashboard root\n(\"0\" is All Files).",
+        "operationId": "browse_box_api_setup_box_folders__folder_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "folder_id",
+            "required": true,
+            "schema": {
+              "title": "Folder Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoxFolderListing"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Browse Box",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
+    "/api/setup/dashboard-root": {
+      "put": {
+        "operationId": "choose_dashboard_root_api_setup_dashboard_root_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DashboardRootChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoxFolderRef"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Choose Dashboard Root",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
+    "/api/setup/lock": {
+      "post": {
+        "operationId": "lock_api_setup_lock_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lock",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
+    "/api/setup/status": {
+      "get": {
+        "operationId": "status_api_setup_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Status",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
+    "/api/setup/unlock": {
+      "post": {
+        "operationId": "unlock_api_setup_unlock_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupUnlock"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Unlock",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
+    "/api/setup/vehicles": {
+      "post": {
+        "description": "Create (or complete) <root>/<vehicle>/<Subsystem>/{CAD, Design Reviews}.",
+        "operationId": "create_vehicle_api_setup_vehicles_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleLayoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoxFolderRef"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Vehicle",
+        "tags": [
+          "setup"
+        ]
+      }
+    },
+    "/api/setup/xrpl/wallet": {
+      "post": {
+        "description": "Create a testnet wallet funded by the public faucet (testnet only).",
+        "operationId": "generate_wallet_api_setup_xrpl_wallet_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Generate Wallet Api Setup Xrpl Wallet Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Generate Wallet",
+        "tags": [
+          "setup"
         ]
       }
     },

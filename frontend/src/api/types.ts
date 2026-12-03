@@ -7,7 +7,6 @@ type Schemas = components['schemas']
 
 export type SessionUser = Schemas['SessionUser']
 export type BoxItem = Schemas['BoxItem']
-export type BoxFolderRef = Schemas['BoxFolderRef']
 export type BoxFolderListing = Schemas['BoxFolderListing']
 export type CdxCommit = Schemas['CdxCommitRead']
 export type AnchorStatus = Schemas['AnchorStatus']
@@ -20,6 +19,9 @@ export type SubsystemOverview = Schemas['SubsystemOverview']
 export type PublicSummary = Schemas['PublicSummary']
 export type PublicCdxCommit = Schemas['PublicCdxCommit']
 export type ServerStatus = Schemas['ServerStatus']
+export type SetupStatus = Schemas['SetupStatus']
+export type CheckState = Schemas['CheckState']
+export type BoxFolderRef = Schemas['BoxFolderRef']
 
 // Mirrors MAX_PREVIEW_BYTES in backend/app/services/file_downloads.py: the
 // server refuses to relay anything bigger for a preview, so don't ask.

@@ -14,8 +14,10 @@ import type {
   CdxCommit,
   CdxCommitVerification,
   PublicSummary,
+  BoxFolderRef,
   ServerStatus,
   SessionUser,
+  SetupStatus,
   SubsystemSummary,
   SubsystemUpdate,
 } from './types'
@@ -37,6 +39,8 @@ export const queryKeys = {
   subsystems: ['subsystems'] as const,
   publicSummary: ['public-summary'] as const,
   serverStatus: ['server-status'] as const,
+  setupStatus: ['setup-status'] as const,
+  setupBoxFolder: (folderId: string) => ['setup-box-folder', folderId] as const,
 }
 
 export function createQueryClient(): QueryClient {
@@ -268,4 +272,71 @@ export function usePublicSummary() {
     queryKey: queryKeys.publicSummary,
     queryFn: () => apiFetch<PublicSummary>('/api/public/summary'),
   })
+}
+
+// --- Setup page (backend: app/routers/setup.py) ---
+
+/** The setup checklist. Fails with a 403 until the setup code is entered. */
+export function useSetupStatus() {
+  return useQuery({
+    queryKey: queryKeys.setupStatus,
+    queryFn: () => apiFetch<SetupStatus>('/api/setup/status'),
+    staleTime: 0,
+    retry: false,
+  })
+}
+
+/** Subfolders of a folder the connected Box account can see ("0" = All Files). */
+export function useSetupBoxFolder(folderId: string, { enabled = true } = {}) {
+  return useQuery({
+    queryKey: queryKeys.setupBoxFolder(folderId),
+    queryFn: () => apiFetch<BoxFolderListing>(`/api/setup/box/folders/${encodeURIComponent(folderId)}`),
+    enabled,
+  })
+}
+
+function sendJson(method: string, body?: unknown): RequestInit {
+  return body === undefined
+    ? { method }
+    : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+}
+
+/** Mutations on the setup page all change the checklist (and maybe needs_setup). */
+function useSetupMutation<TVariables, TResult>(mutationFn: (variables: TVariables) => Promise<TResult>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.setupStatus })
+      queryClient.invalidateQueries({ queryKey: queryKeys.serverStatus })
+    },
+  })
+}
+
+export function useUnlockSetup() {
+  return useSetupMutation((code: string) => apiFetch<void>('/api/setup/unlock', sendJson('POST', { code })))
+}
+
+export function useLockSetup() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch<void>('/api/setup/lock', sendJson('POST')),
+    onSuccess: () => queryClient.removeQueries({ queryKey: queryKeys.setupStatus }),
+  })
+}
+
+export function useChooseDashboardRoot() {
+  return useSetupMutation((choice: { folder_id?: string; create_name?: string }) =>
+    apiFetch<BoxFolderRef>('/api/setup/dashboard-root', sendJson('PUT', choice)),
+  )
+}
+
+export function useCreateVehicle() {
+  return useSetupMutation((name: string) =>
+    apiFetch<BoxFolderRef>('/api/setup/vehicles', sendJson('POST', { name })),
+  )
+}
+
+export function useGenerateWallet() {
+  return useSetupMutation(() => apiFetch<{ address: string }>('/api/setup/xrpl/wallet', sendJson('POST')))
 }

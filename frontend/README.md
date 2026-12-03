@@ -15,6 +15,10 @@ The dev server proxies `/api` to the backend on `127.0.0.1:8000` (start it
 per `backend/README.md`), so the app and API share an origin and the Box login
 cookie just works. `render.yaml` does the same with a rewrite in staging.
 
+A new deployment is finished at `/setup` (`pages/SetupPage.tsx`), unlocked by
+the setup code the backend prints at startup; the login page links there
+while `GET /api/status` reports `needs_setup`. See `backend/README.md` step 4.
+
 ## Layout
 
 ```

@@ -23,16 +23,18 @@ services:
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
-      # Box OAuth 2.0 credentials — see backend/README.md.
+      # The only values to supply: the Box app's keys (backend/README.md step 1).
+      # Everything else is set here, generated, or done on the setup page
+      # (/setup on the frontend's URL; the setup code is in this service's logs).
       - key: BOX_CLIENT_ID
         sync: false
       - key: BOX_CLIENT_SECRET
         sync: false
-      - key: BOX_DASHBOARD_ROOT_FOLDER_ID
-        sync: false
-      # Engineers log in through the frontend's /api proxy (routes below), so the
-      # session cookie belongs to the frontend's domain. Also add this URL as a
-      # Redirect URI on the Box app.
+      # Engineers log in, and the backend's Box account is connected, through
+      # the frontend's /api proxy (routes below), so the session cookie belongs
+      # to the frontend's domain. Register both as Redirect URIs on the Box app.
+      - key: BOX_REDIRECT_URI
+        value: https://cdx-frontend.onrender.com/api/box/oauth/callback # SERVICE URL
       - key: BOX_LOGIN_REDIRECT_URI
         value: https://cdx-frontend.onrender.com/api/auth/callback # SERVICE URL
       - key: FRONTEND_URL
@@ -42,22 +44,18 @@ services:
       - key: SESSION_COOKIE_SECURE
         value: "true"
       # Render's disk is wiped on every deploy, so the backend's own Box token
-      # lives in Postgres. Authorize once from a laptop with this service's
-      # DATABASE_URL (the database's *external* URL) and
-      # BOX_TOKEN_STORAGE=database: `python -m scripts.box_oauth_setup`.
+      # (and the setup page's choices) live in Postgres.
       - key: BOX_TOKEN_STORAGE
         value: database
       - key: DATABASE_URL
         fromDatabase:
           name: cdx-db
           property: connectionString
+      # Testnet: generate the wallet on the setup page. For mainnet, set
+      # XRPL_NETWORK=mainnet and add XRPL_MAINNET_WALLET_SEED as a secret in
+      # the Render dashboard (backend/README.md step 7).
       - key: XRPL_NETWORK
         value: testnet
-      - key: XRPL_TESTNET_WALLET_SEED
-        sync: false
-      # A second funded Testnet address; see backend/.env.example.
-      - key: XRPL_ANCHOR_DESTINATION
-        sync: false
 
   - name: cdx-frontend
     type: web

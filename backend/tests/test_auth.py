@@ -4,7 +4,7 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import get_settings
+from app.config import ConfigurationError, get_settings
 from app.services import box_login
 from app.services.box_login import (
     BoxLoginDeniedError,
@@ -62,7 +62,11 @@ def test_callback_rejects_mismatched_state(auth_client, login_service_mock):
 
 @pytest.mark.parametrize(
     ("error", "expected"),
-    [(BoxLoginDeniedError("x"), "no_access"), (BoxLoginError("x"), "failed")],
+    [
+        (BoxLoginDeniedError("x"), "no_access"),
+        (BoxLoginError("x"), "failed"),
+        (ConfigurationError("x"), "not_set_up"),
+    ],
 )
 def test_callback_reports_login_failures(auth_client, login_service_mock, error, expected):
     login_service_mock.complete_login.side_effect = error

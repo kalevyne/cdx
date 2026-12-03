@@ -1,9 +1,11 @@
 import os
+from decimal import Decimal
 from unittest.mock import MagicMock
 
 import pytest
 from box_sdk_gen import BoxAPIError
 from fastapi.testclient import TestClient
+from xrpl.wallet import Wallet
 
 DASHBOARD_ROOT_ID = "100"
 
@@ -18,7 +20,12 @@ os.environ.update(
     }
 )
 # XRPL starts unconfigured; tests that need it set these themselves.
-for name in ("XRPL_TESTNET_WALLET_SEED", "XRPL_ANCHOR_DESTINATION"):
+for name in (
+    "XRPL_TESTNET_WALLET_SEED",
+    "XRPL_MAINNET_WALLET_SEED",
+    "XRPL_RPC_URL",
+    "XRPL_NETWORK",
+):
     os.environ.pop(name, None)
 
 from app.config import Settings  # noqa: E402
@@ -29,7 +36,7 @@ Settings.model_config["env_file"] = None
 from app.auth import require_user  # noqa: E402
 from app.schemas.auth import SessionUser  # noqa: E402
 from app.schemas.box import BoxFileMetadata, BoxFolder, BoxFolderRef  # noqa: E402
-from app.services.xrpl_client import AnchorReceipt  # noqa: E402
+from app.services.xrpl_client import AnchorReceipt, WalletStatus  # noqa: E402
 
 TEST_USER = SessionUser(box_user_id="u1", name="Ada Engineer", login="ada@berkeley.edu")
 
@@ -84,6 +91,8 @@ class FakeXrpl:
         self.is_configured = True
         self.fail_with: Exception | None = None
         self.ledger: dict[str, dict[str, str]] = {}
+        self.wallet = Wallet.create()
+        self.balance_xrp: Decimal | None = Decimal(100)
 
     def anchor(self, memos: dict[str, str]) -> AnchorReceipt:
         if self.fail_with:
@@ -94,6 +103,17 @@ class FakeXrpl:
 
     def fetch_memos(self, tx_hash: str) -> dict[str, str]:
         return self.ledger[tx_hash]
+
+    def configuration_problem(self) -> str | None:
+        return None if self.is_configured else "No testnet wallet"
+
+    def wallet_status(self) -> WalletStatus:
+        return WalletStatus(
+            address=self.wallet.address, balance_xrp=self.balance_xrp, reserve_xrp=Decimal(1)
+        )
+
+    def create_testnet_wallet(self) -> Wallet:
+        return self.wallet
 
 
 @pytest.fixture

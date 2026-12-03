@@ -20,6 +20,7 @@ from box_sdk_gen import (
 from app.config import Settings, get_settings
 from app.schemas.auth import SessionUser
 from app.services.box_client import make_box_oauth
+from app.services.setup_values import require_dashboard_root_folder_id
 
 
 class BoxLoginError(Exception):
@@ -43,7 +44,7 @@ class BoxLoginService:
         )
 
     def complete_login(self, code: str) -> SessionUser:
-        root_folder_id = self._settings.require_dashboard_root_folder_id()
+        root_folder_id = require_dashboard_root_folder_id(self._settings)
         auth = make_box_oauth(self._settings, InMemoryTokenStorage())
         try:
             auth.get_tokens_authorization_code_grant(code)

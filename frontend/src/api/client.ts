@@ -80,6 +80,12 @@ export function startLogin(): void {
   window.location.assign('/api/auth/login')
 }
 
+/** Full-page navigation to Box's consent screen for the backend's own Box
+ * connection (setup page). Box returns to /setup afterwards. */
+export function startBoxConnect(): void {
+  window.location.assign('/api/setup/box/connect')
+}
+
 /** The page to return to after login, if one was saved; clears it. */
 export function takeLoginReturnPath(): string | null {
   try {

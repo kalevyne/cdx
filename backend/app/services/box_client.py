@@ -24,6 +24,7 @@ from app.config import Settings, get_settings
 from app.schemas.auth import SessionUser
 from app.schemas.box import BoxFileMetadata, BoxFolder, BoxFolderListing, BoxFolderRef, BoxItem
 from app.services.box_token_storage import make_backend_token_storage
+from app.services.setup_values import require_dashboard_root_folder_id
 
 T = TypeVar("T")
 
@@ -103,9 +104,14 @@ class BoxService:
     upload-session parts (a few MB each)."""
 
     def __init__(self, settings: Settings) -> None:
-        auth = make_box_oauth(settings, make_backend_token_storage(settings))
-        self._client = BoxClient(auth=auth)
+        self._token_storage = make_backend_token_storage(settings)
+        self._client = BoxClient(auth=make_box_oauth(settings, self._token_storage))
         self._settings = settings
+
+    def is_connected(self) -> bool:
+        """Whether the one-time Box authorization has been done (a token is
+        stored). Says nothing about whether Box still accepts it."""
+        return self._token_storage.get() is not None
 
     def get_current_user(self) -> SessionUser:
         """The Box account the backend is connected as (decision #10)."""
@@ -117,7 +123,7 @@ class BoxService:
             lambda: self._client.folders.get_folder_by_id(folder_id, fields=_FOLDER_FIELDS),
             folder_id,
         )
-        is_root = folder.id == self._settings.require_dashboard_root_folder_id()
+        is_root = folder.id == require_dashboard_root_folder_id(self._settings)
         return BoxFolder(
             id=folder.id, name=folder.name, path=[] if is_root else self._dashboard_path(folder)
         )
@@ -125,6 +131,19 @@ class BoxService:
     def list_folder(self, folder_id: str) -> BoxFolderListing:
         folder = self.get_folder(folder_id)
         return BoxFolderListing(**folder.model_dump(), items=self._list_items(folder_id))
+
+    def browse_for_setup(self, folder_id: str) -> BoxFolderListing:
+        """The subfolders of any folder the Box account can see, with its full
+        path from "All Files" (folder "0"). Deliberately NOT limited to the
+        Dashboard root: it exists only so the setup page can choose that root,
+        and its route requires the setup code (app/routers/setup.py)."""
+        folder = _call_box(
+            lambda: self._client.folders.get_folder_by_id(folder_id, fields=_FOLDER_FIELDS),
+            folder_id,
+        )
+        path = [BoxFolderRef(id=f.id, name=f.name) for f in folder.path_collection.entries]
+        folders = [i for i in self._list_items(folder_id) if i.type == "folder"]
+        return BoxFolderListing(id=folder.id, name=folder.name, path=path, items=folders)
 
     def ensure_folder(self, parent_id: str, name: str) -> str:
         """Return the ID of the subfolder `name` under `parent_id`, creating it if
@@ -294,7 +313,7 @@ class BoxService:
     def _dashboard_path(self, item) -> list[BoxFolderRef]:
         """The item's ancestors from the Dashboard root down, or BoxNotFoundError
         if the item isn't inside the Dashboard root."""
-        root_id = self._settings.require_dashboard_root_folder_id()
+        root_id = require_dashboard_root_folder_id(self._settings)
         ancestors = [BoxFolderRef(id=f.id, name=f.name) for f in item.path_collection.entries]
         ancestor_ids = [f.id for f in ancestors]
         if root_id not in ancestor_ids:

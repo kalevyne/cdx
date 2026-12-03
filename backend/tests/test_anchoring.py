@@ -122,6 +122,7 @@ def test_status_reports_whether_anchoring_is_enabled(client, fake_xrpl):
         "anchoring_enabled": True,
         "xrpl_network": "testnet",
         "max_upload_bytes": 2 * 1024**3,
+        "needs_setup": False,
     }
     fake_xrpl.is_configured = False
     assert client.get("/api/status").json()["anchoring_enabled"] is False
