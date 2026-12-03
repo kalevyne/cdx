@@ -15,6 +15,7 @@ import argparse
 from app.config import get_settings
 from app.services.box_client import get_box_service
 from app.services.folder_layout import ensure_vehicle_layout
+from app.services.setup_values import require_dashboard_root_folder_id
 
 
 def main() -> None:
@@ -22,7 +23,7 @@ def main() -> None:
     parser.add_argument("vehicle", help="Vehicle folder name, e.g. the car's name or year")
     args = parser.parse_args()
 
-    root_id = get_settings().require_dashboard_root_folder_id()
+    root_id = require_dashboard_root_folder_id(get_settings())
     layout = ensure_vehicle_layout(get_box_service(), root_id, args.vehicle)
 
     print(f"{args.vehicle}/")

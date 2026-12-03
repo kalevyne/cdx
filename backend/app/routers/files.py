@@ -18,6 +18,7 @@ from app.services.file_downloads import (
     get_download_slots,
     open_download,
 )
+from app.services.setup_values import require_dashboard_root_folder_id
 
 router = APIRouter(dependencies=[Depends(require_user)])
 
@@ -26,7 +27,7 @@ router = APIRouter(dependencies=[Depends(require_user)])
 def get_dashboard_root_folder(
     box: BoxService = Depends(get_box_service), settings: Settings = Depends(get_settings)
 ) -> BoxFolderListing:
-    return box.list_folder(settings.require_dashboard_root_folder_id())
+    return box.list_folder(require_dashboard_root_folder_id(settings))
 
 
 @router.get("/folders/{folder_id}", response_model=BoxFolderListing)

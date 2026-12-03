@@ -49,9 +49,9 @@ Backend (FastAPI)
 
 * Used purely as an anchoring/timestamping layer, not for identity, access control, or asset representation.
 * Each CDX commit's SHA-256 hash goes into a transaction `Memo` field. The transaction hash + ledger index are stored in the commit cache DB alongside the CDX commit record, so any commit can be independently verified against the public ledger later.
-* **Transaction type**: a 1-drop `Payment` to a second project-controlled account, with `cdx/commit-id`, `cdx/sha256` and `cdx/design-review-sha256` text memos (decisions #9 and #12; provisional for the Testnet demo).
-* **Open question — wallet custody**: who holds the signing key for the anchoring account (a CalSol officer, a CDA-provided account, a project-specific secret manager) is not yet decided. Must be resolved before any mainnet anchoring goes live.
-* **Network strategy**: testnet during development (Phases 1–4), mainnet at launch. Driven by an `XRPL_NETWORK` environment variable, never hardcoded.
+* **Transaction type**: an `AccountSet` from the project wallet that changes nothing, with `cdx/commit-id`, `cdx/sha256` and `cdx/design-review-sha256` text memos, so one wallet is the only XRPL key (decision #12; earlier anchors were 1-drop `Payment`s and still verify).
+* **Wallet custody**: the mainnet seed lives only in the host's secret settings (`XRPL_MAINNET_WALLET_SEED`), held by whoever operates the deployment; which person or organization that is remains the team's call at launch (decision #6).
+* **Network strategy**: testnet during development and by default, mainnet by configuration (`XRPL_NETWORK=mainnet` + its seed). Never hardcoded.
 
 ## Data model
 
@@ -60,7 +60,8 @@ Defined in `backend/app/models/` with Alembic migrations in `backend/migrations/
 * `cdx_commits` — Box file ID + version + folder, file name/size, SHA-256, optional design review (Box ID + SHA-256), subsystem, author (Box user ID + name), message, anchoring status/error, XRPL network + tx hash + ledger index, created/anchored timestamps.
 * `subsystem_metadata` — per-subsystem lead, design stage, and note (which subsystems exist is defined in `backend/app/subsystems.py`).
 * `box_tokens` — the backend's Box OAuth token when `BOX_TOKEN_STORAGE=database`.
+* `setup_values` — choices made on the setup page (Dashboard root folder, a generated testnet wallet seed); the matching environment variable wins when set (decision #15).
 
 ## Deployment
 
-For the demo, managed hosting on Render (`render.yaml`: backend web service, static frontend with an `/api` proxy, Postgres) per decision #9. The long-term target (AWS or Berkeley/CDA infrastructure) is still open (#7); the backend stays twelve-factor (config via environment variables) so it isn't locked into one host.
+For the demo, managed hosting on Render (`render.yaml`: backend web service, static frontend with an `/api` proxy, Postgres) per decision #9. The long-term target (AWS or Berkeley/CDA infrastructure) is still open (#7); the backend stays twelve-factor (config via environment variables) so it isn't locked into one host. A new deployment needs only its keys in the environment; Box connection, root folder, vehicle folders and the testnet wallet are done on the `/setup` page, unlocked by a code the server prints at startup (decision #15).

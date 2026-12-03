@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import RedirectResponse
 
 from app.auth import log_in, log_out, require_user
-from app.config import Settings, get_settings
+from app.config import ConfigurationError, Settings, get_settings
 from app.schemas.auth import SessionUser
 from app.services.box_login import (
     BoxLoginDeniedError,
@@ -58,6 +58,8 @@ def callback(
     except BoxLoginError:
         logger.exception("Box login failed")
         return _redirect_to_frontend(settings, login_error="failed")
+    except ConfigurationError:
+        return _redirect_to_frontend(settings, login_error="not_set_up")
 
     log_in(request, user)
     return _redirect_to_frontend(settings)

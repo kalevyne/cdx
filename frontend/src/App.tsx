@@ -7,6 +7,7 @@ import { CommitPage } from '@/pages/CommitPage'
 import { DashboardPage } from '@/pages/DashboardPage'
 import { HistoryPage } from '@/pages/HistoryPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { SetupPage } from '@/pages/SetupPage'
 import { SponsorPage } from '@/pages/SponsorPage'
 
 export function App() {
@@ -14,6 +15,8 @@ export function App() {
     <Routes>
       {/* Public: no login needed. */}
       <Route path="sponsor" element={<SponsorPage />} />
+      {/* Unlocked with the server's setup code, not a login. */}
+      <Route path="setup" element={<SetupPage />} />
 
       <Route element={<RequireLogin />}>
         <Route index element={<DashboardPage />} />

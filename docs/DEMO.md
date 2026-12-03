@@ -8,9 +8,9 @@ no engineer narrating from the code. ~6 minutes.
 
 - [ ] Staging is deployed and both Redirect URIs are on the Box app
       (`backend/README.md`, "Deploying to staging").
-- [ ] `https://<frontend>/api/status` returns `"anchoring_enabled": true`.
-      If not, set `XRPL_TESTNET_WALLET_SEED` and `XRPL_ANCHOR_DESTINATION` and
-      redeploy — pending commits are anchored automatically on startup.
+- [ ] `https://<frontend>/setup` shows every step green ("CDX is ready"). If
+      the wallet isn't set up, generate one there — pending commits are
+      anchored automatically once it is.
 - [ ] Seed history so nothing looks empty (real uploads, real anchors; files
       are marked as sample data in their first line):
       ```bash
@@ -28,8 +28,8 @@ no engineer narrating from the code. ~6 minutes.
       Render's free tier sleeps after ~15 idle minutes and takes 30–60 s to
       wake — do this again five minutes before going on.
 - [ ] Log in as the presenter; have a teammate's login ready too.
-- [ ] Testnet faucet balance on the anchoring wallet is non-zero (each
-      anchor costs 1 drop + the fee; the faucet gives plenty).
+- [ ] The setup page's XRPL step shows XRP available for anchoring (each
+      anchor costs only the network fee; the faucet gives plenty).
 - [ ] Have two small files on the desktop: the one to commit, and a design
       review PDF.
 - [ ] Open the backup video in a background tab.

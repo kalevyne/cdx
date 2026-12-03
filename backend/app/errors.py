@@ -15,6 +15,7 @@ from app.services.cdx_commits import (
 )
 from app.services.dashboard import SubsystemNotFoundError
 from app.services.file_downloads import DownloadsBusyError, PreviewTooLargeError
+from app.services.setup import SetupConflictError, SetupFailedError, SetupLockedError
 from app.services.xrpl_client import XrplError, XrplNotConfiguredError
 
 # Subclasses resolve to their own entry first (e.g. FileTooLargeError → 413).
@@ -30,6 +31,9 @@ _STATUS_CODES: dict[type[Exception], int] = {
     XrplError: 502,
     XrplNotConfiguredError: 503,
     ConfigurationError: 503,
+    SetupLockedError: 403,
+    SetupConflictError: 409,
+    SetupFailedError: 400,
 }
 
 

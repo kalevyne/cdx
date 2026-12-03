@@ -48,13 +48,15 @@ class Settings(BaseSettings):
     # Where the login callback sends the browser afterwards.
     frontend_url: str = "http://127.0.0.1:5173"
 
-    # XRPL anchoring (app/services/xrpl_client.py). Testnet only until mainnet
-    # wallet custody is decided (docs/DECISIONS.md #6).
+    # XRPL anchoring (app/services/xrpl_client.py). Testnet unless set to
+    # mainnet; each network has its own seed so a test wallet can never be
+    # mistaken for the real one. A testnet wallet can also be generated on the
+    # setup page instead (app/services/setup_values.py).
     xrpl_network: Literal["testnet", "mainnet"] = "testnet"
     xrpl_testnet_wallet_seed: str | None = None
-    # Anchors are 1-drop Payments (decision #9), and XRPL rejects payments to
-    # yourself, so they go to this funded account (any address CDX controls).
-    xrpl_anchor_destination: str | None = None
+    xrpl_mainnet_wallet_seed: str | None = None
+    # Overrides the network's default public JSON-RPC server.
+    xrpl_rpc_url: str | None = None
 
     @field_validator("database_url")
     @classmethod
@@ -65,11 +67,6 @@ class Settings(BaseSettings):
             if url.startswith(prefix):
                 return "postgresql+psycopg://" + url.removeprefix(prefix)
         return url
-
-    def require_dashboard_root_folder_id(self) -> str:
-        if not self.box_dashboard_root_folder_id:
-            raise ConfigurationError("BOX_DASHBOARD_ROOT_FOLDER_ID is not configured")
-        return self.box_dashboard_root_folder_id
 
 
 @lru_cache
